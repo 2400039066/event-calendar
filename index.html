@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive Calendar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      max-width: 300px;
+      margin-bottom: 20px;
+    }
+
+    .day {
+      padding: 10px;
+      background: #eee;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .day:hover {
+      background: #ddd;
+    }
+
+    .day.selected {
+      background: #4dabf7;
+      color: white;
+      font-weight: bold;
+    }
+
+    .events {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 id="monthYear"></h2>
+
+  <div class="calendar" id="calendar"></div>
+
+  <h3>Events</h3>
+  <div class="events" id="events"></div>
+
+  <script>
+    const events = [
+      { date: "2025-12-05", title: "Math Test", description: "Chapter 6 Algebra test" },
+      { date: "2025-12-12", title: "Science Fair", description: "Prepare project boards" }
+    ];
+
+    const calendar = document.getElementById("calendar");
+    const eventsDiv = document.getElementById("events");
+    const monthYear = document.getElementById("monthYear");
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    monthYear.textContent = today.toLocaleString("default", {
+      month: "long",
+      year: "numeric"
+    });
+
+    function formatDate(day) {
+      return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    function showEvents(date) {
+      eventsDiv.innerHTML = "";
+      const filtered = events.filter(event => event.date === date);
+
+      if (filtered.length === 0) {
+        eventsDiv.textContent = "No events for this date.";
+        return;
+      }
+
+      filtered.forEach(event => {
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${event.title}</strong><p>${event.description}</p>`;
+        eventsDiv.appendChild(div);
+      });
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const div = document.createElement("div");
+      div.className = "day";
+      div.textContent = day;
+
+      div.addEventListener("click", () => {
+        document.querySelectorAll(".day").forEach(d => d.classList.remove("selected"));
+        div.classList.add("selected");
+        showEvents(formatDate(day));
+      });
+
+      calendar.appendChild(div);
+    }
+  </script>
+
+</body>
+</html>
